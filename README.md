@@ -70,9 +70,6 @@ tab-out/
 │   ├── manifest.json         # MV3 manifest (permissions, newtab override)
 │   ├── config.local.js       # Personal config (gitignored, optional)
 │   └── icons/                # Extension icons (16/48/128px + SVG source)
-├── prototype.html            # Standalone HTML preview of the dark pixel style
-├── style modify ver1.md      # Visual redesign spec (warm → dark pixel)
-├── function modify ver1.md   # Feature roadmap doc (hover preview, add tab button)
 ├── AGENTS.md                 # Onboarding guide for coding agents
 ├── .gitignore
 ├── LICENSE
