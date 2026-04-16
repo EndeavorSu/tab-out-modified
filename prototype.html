@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Out — Dark Pixel Style Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void:       #0a0a0f;
+      --bg-deep:       #12121a;
+      --bg-surface:    #1a1a26;
+      --bg-raised:     #22222e;
+      --bg-highlight:  #2a2a3a;
+
+      --text-primary:   #e0e0e8;
+      --text-secondary: #8888a0;
+      --text-muted:     #555570;
+      --text-ghost:     #3a3a52;
+
+      --border-default: #2a2a3a;
+      --border-active:  #4a4a6a;
+
+      --neon-cyan:    #00f0ff;
+      --neon-green:   #39ff14;
+      --neon-amber:   #ffaa00;
+      --neon-magenta: #ff00aa;
+      --neon-violet:  #aa66ff;
+
+      --neon-cyan-dim:    rgba(0,240,255,0.08);
+      --neon-green-dim:   rgba(57,255,20,0.08);
+      --neon-amber-dim:   rgba(255,170,0,0.08);
+      --neon-magenta-dim: rgba(255,0,170,0.08);
+      --neon-violet-dim:  rgba(170,102,255,0.08);
+
+      --shadow-sm: 2px 2px 0px rgba(0,0,0,0.4);
+      --shadow-md: 4px 4px 0px rgba(0,0,0,0.5);
+      --shadow-lg: 6px 6px 0px rgba(0,0,0,0.6);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'VT323', monospace;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    .container:has(.dashboard-columns) {
+      max-width: 1300px;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border-default);
+    }
+
+    .header-prompt {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 20px;
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+      animation: breatheCyan 3s ease-in-out infinite;
+    }
+
+    @keyframes breatheCyan {
+      0%, 100% {
+        text-shadow: 0 0 4px var(--neon-cyan), 0 0 8px var(--neon-cyan);
+        opacity: 0.7;
+      }
+      50% {
+        text-shadow: 0 0 8px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+        opacity: 1;
+      }
+    }
+
+    .header-sub {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    .header-sub span {
+      color: var(--neon-green);
+    }
+
+    /* ===== WARNING BANNER ===== */
+    .warning-banner {
+      background: var(--neon-amber-dim);
+      border: 2px solid rgba(255,170,0,0.3);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .warning-text {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--neon-amber);
+    }
+
+    .warning-text strong {
+      color: var(--neon-amber);
+      text-shadow: 0 0 4px var(--neon-amber);
+    }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border-default);
+    }
+
+    .section-count {
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ===== MISSION CARDS ===== */
+    .missions {
+      columns: 320px;
+      column-gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .mission-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-default);
+      padding: 0;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      cursor: pointer;
+      animation: breatheBorder 4s ease-in-out infinite;
+    }
+
+    @keyframes breatheBorder {
+      0%, 100% {
+        border-color: var(--border-default);
+        box-shadow: var(--shadow-md);
+      }
+      50% {
+        border-color: var(--border-active);
+        box-shadow: var(--shadow-md), 0 0 8px rgba(0,240,255,0.06);
+      }
+    }
+
+    .mission-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-active);
+    }
+
+    .mission-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--border-default);
+    }
+
+    .mission-card.has-cyan-bar::before   { background: var(--neon-cyan);    box-shadow: 0 0 6px var(--neon-cyan);    animation: breatheBarCyan 4s ease-in-out infinite; }
+    .mission-card.has-green-bar::before  { background: var(--neon-green);   box-shadow: 0 0 6px var(--neon-green);   animation: breatheBarGreen 4s ease-in-out infinite; }
+    .mission-card.has-amber-bar::before  { background: var(--neon-amber);   box-shadow: 0 0 6px var(--neon-amber);   animation: breatheBarAmber 4s ease-in-out infinite; }
+    .mission-card.has-magenta-bar::before { background: var(--neon-magenta); box-shadow: 0 0 6px var(--neon-magenta); animation: breatheBarMagenta 4s ease-in-out infinite; }
+    .mission-card.has-violet-bar::before { background: var(--neon-violet);  box-shadow: 0 0 6px var(--neon-violet);  animation: breatheBarViolet 4s ease-in-out infinite; }
+
+    @keyframes breatheBarCyan {
+      0%, 100% { box-shadow: 0 0 4px var(--neon-cyan); }
+      50%      { box-shadow: 0 0 8px var(--neon-cyan), 0 0 16px var(--neon-cyan); }
+    }
+    @keyframes breatheBarGreen {
+      0%, 100% { box-shadow: 0 0 4px var(--neon-green); }
+      50%      { box-shadow: 0 0 8px var(--neon-green), 0 0 16px var(--neon-green); }
+    }
+    @keyframes breatheBarAmber {
+      0%, 100% { box-shadow: 0 0 4px var(--neon-amber); }
+      50%      { box-shadow: 0 0 8px var(--neon-amber), 0 0 16px var(--neon-amber); }
+    }
+    @keyframes breatheBarMagenta {
+      0%, 100% { box-shadow: 0 0 4px var(--neon-magenta); }
+      50%      { box-shadow: 0 0 8px var(--neon-magenta), 0 0 16px var(--neon-magenta); }
+    }
+    @keyframes breatheBarViolet {
+      0%, 100% { box-shadow: 0 0 4px var(--neon-violet); }
+      50%      { box-shadow: 0 0 8px var(--neon-violet), 0 0 16px var(--neon-violet); }
+    }
+
+    .mission-content {
+      padding: 16px;
+    }
+
+    .mission-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mission-name {
+      font-family: 'Silkscreen', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      padding: 4px 8px;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-tabs {
+      color: var(--neon-amber);
+      border-color: rgba(255,170,0,0.3);
+      background: var(--neon-amber-dim);
+    }
+
+    .badge-dupe {
+      color: var(--neon-magenta);
+      border-color: rgba(255,0,170,0.3);
+      background: var(--neon-magenta-dim);
+    }
+
+    .badge-online {
+      color: var(--neon-green);
+      border-color: rgba(57,255,20,0.3);
+      background: var(--neon-green-dim);
+    }
+
+    /* ===== PAGE CHIPS ===== */
+    .mission-pages {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--bg-void);
+      margin: 0 -16px;
+      padding: 0 16px;
+    }
+
+    .page-chip {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      padding: 8px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .page-chip:hover {
+      background: var(--bg-highlight);
+    }
+
+    .chip-favicon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .chip-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chip-dupe-badge {
+      color: var(--neon-amber);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+    }
+
+    .chip-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .page-chip:hover .chip-actions {
+      opacity: 1;
+    }
+
+    .chip-action {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-default);
+      background: var(--bg-raised);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+
+    .chip-action:hover {
+      border-color: var(--neon-cyan);
+      background: var(--neon-cyan-dim);
+    }
+
+    .chip-action.close:hover {
+      border-color: var(--neon-magenta);
+      background: var(--neon-magenta-dim);
+    }
+
+    .chip-action.save:hover {
+      border-color: var(--neon-green);
+      background: var(--neon-green-dim);
+    }
+
+    .chip-action svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .overflow-chip {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .overflow-chip:hover {
+      color: var(--neon-cyan);
+    }
+
+    /* ===== ACTION BUTTONS ===== */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-default);
+    }
+
+    .action-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      border: 2px solid var(--border-default);
+      background: var(--bg-raised);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .action-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-btn.close-btn {
+      border-color: rgba(255,0,170,0.3);
+      color: var(--neon-magenta);
+      background: var(--neon-magenta-dim);
+    }
+
+    .action-btn.close-btn:hover {
+      border-color: var(--neon-magenta);
+      background: rgba(255,0,170,0.15);
+      box-shadow: 2px 2px 0px rgba(255,0,170,0.3);
+    }
+
+    .action-btn.dedup-btn {
+      border-color: rgba(255,170,0,0.3);
+      color: var(--neon-amber);
+      background: var(--neon-amber-dim);
+    }
+
+    .action-btn.dedup-btn:hover {
+      border-color: var(--neon-amber);
+      background: rgba(255,170,0,0.15);
+      box-shadow: 2px 2px 0px rgba(255,170,0,0.3);
+    }
+
+    /* ===== TWO-COLUMN LAYOUT ===== */
+    .dashboard-columns {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+    }
+
+    .active-section {
+      flex: 1;
+      min-width: 600px;
+    }
+
+    .deferred-column {
+      width: 300px;
+      flex-shrink: 0;
+      position: sticky;
+      top: 32px;
+    }
+
+    /* ===== SAVED FOR LATER ===== */
+    .deferred-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .deferred-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border-active);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+      background: var(--bg-raised);
+    }
+
+    .deferred-checkbox:hover {
+      border-color: var(--neon-green);
+    }
+
+    .deferred-checkbox:checked {
+      background: var(--neon-green);
+      border-color: var(--neon-green);
+    }
+
+    .deferred-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 4px;
+      width: 4px;
+      height: 8px;
+      border: solid var(--bg-void);
+      border-width: 0 3px 3px 0;
+      transform: rotate(45deg);
+    }
+
+    .deferred-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .deferred-title {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .deferred-title:hover {
+      color: var(--neon-cyan);
+    }
+
+    .deferred-meta {
+      font-family: 'VT323', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .deferred-dismiss {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px;
+      opacity: 0.3;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .deferred-dismiss:hover {
+      opacity: 1;
+      color: var(--neon-magenta);
+    }
+
+    .deferred-dismiss svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .deferred-empty {
+      font-family: 'VT323', monospace;
+      font-size: 15px;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 24px 0;
+      text-align: center;
+    }
+
+    /* ===== ARCHIVE ===== */
+    .deferred-archive {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 2px solid var(--border-default);
+    }
+
+    .archive-toggle {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+      width: 100%;
+    }
+
+    .archive-toggle:hover {
+      color: var(--neon-violet);
+    }
+
+    .archive-toggle .chevron {
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+
+    .archive-toggle.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .archive-search {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid var(--border-default);
+      background: var(--bg-raised);
+      color: var(--text-primary);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .archive-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .archive-search:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 4px var(--neon-cyan-dim);
+    }
+
+    .archive-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .archive-item-title {
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .archive-item-title:hover {
+      color: var(--neon-violet);
+    }
+
+    .archive-item-date {
+      font-family: 'VT323', monospace;
+      font-size: 12px;
+      color: var(--text-ghost);
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-deep);
+      border: 2px solid var(--neon-green);
+      color: var(--neon-green);
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      padding: 12px 24px;
+      box-shadow: var(--shadow-md), 0 0 8px var(--neon-green-dim);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast .prompt {
+      color: var(--neon-green);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      margin-top: 48px;
+      padding: 12px 16px;
+      border: 2px solid var(--border-default);
+      background: var(--bg-deep);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .footer-left {
+      display: flex;
+      gap: 16px;
+    }
+
+    .footer-stat {
+      color: var(--neon-cyan);
+    }
+
+    .footer-sep {
+      color: var(--text-ghost);
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      column-span: all;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 56px 24px;
+      text-align: center;
+    }
+
+    .empty-star {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 24px;
+      color: var(--neon-green);
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% {
+        text-shadow: 0 0 4px var(--neon-green), 0 0 8px var(--neon-green);
+        opacity: 0.6;
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 8px var(--neon-green), 0 0 20px var(--neon-green), 0 0 40px var(--neon-green);
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    .empty-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      color: var(--neon-green);
+      animation: breatheText 3s ease-in-out infinite;
+    }
+
+    @keyframes breatheText {
+      0%, 100% {
+        text-shadow: 0 0 2px var(--neon-green);
+        opacity: 0.6;
+      }
+      50% {
+        text-shadow: 0 0 6px var(--neon-green), 0 0 12px var(--neon-green);
+        opacity: 1;
+      }
+    }
+
+    .empty-sub {
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    /* ===== COLOR PALETTE PREVIEW ===== */
+    .palette-section {
+      margin-bottom: 40px;
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .palette-swatch {
+      border: 2px solid var(--border-default);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .palette-swatch .swatch-color {
+      width: 100%;
+      height: 40px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-default);
+    }
+
+    .palette-swatch .swatch-name {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .palette-swatch .swatch-hex {
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ===== TYPOGRAPHY PREVIEW ===== */
+    .typo-section {
+      margin-bottom: 40px;
+    }
+
+    .typo-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .typo-label {
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+    .typo-sample-press {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .typo-sample-vt {
+      font-family: 'VT323', monospace;
+    }
+
+    .typo-sample-silk {
+      font-family: 'Silkscreen', monospace;
+    }
+
+    /* ===== ANIMATION PREVIEW ===== */
+    .anim-section {
+      margin-bottom: 40px;
+    }
+
+    .demo-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .demo-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-default);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+      width: 200px;
+    }
+
+    .demo-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .demo-card .card-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 12px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .demo-card .card-desc {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    @keyframes pixelScanIn {
+      from { clip-path: inset(100% 0 0 0); }
+      to   { clip-path: inset(0 0 0 0); }
+    }
+
+    .anim-scan .demo-card {
+      animation: pixelScanIn 0.4s ease both;
+    }
+
+    .anim-scan .demo-card:nth-child(2) { animation-delay: 0.08s; }
+    .anim-scan .demo-card:nth-child(3) { animation-delay: 0.16s; }
+
+    /* ===== NEON GLOW DEMO ===== */
+    .neon-demo {
+      margin-top: 16px;
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .neon-text {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+    }
+
+    .neon-cyan-text {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 4px var(--neon-cyan), 0 0 8px var(--neon-cyan);
+    }
+
+    .neon-green-text {
+      color: var(--neon-green);
+      text-shadow: 0 0 4px var(--neon-green), 0 0 8px var(--neon-green);
+    }
+
+    .neon-amber-text {
+      color: var(--neon-amber);
+      text-shadow: 0 0 4px var(--neon-amber), 0 0 8px var(--neon-amber);
+    }
+
+    .neon-magenta-text {
+      color: var(--neon-magenta);
+      text-shadow: 0 0 4px var(--neon-magenta), 0 0 8px var(--neon-magenta);
+    }
+
+    .neon-violet-text {
+      color: var(--neon-violet);
+      text-shadow: 0 0 4px var(--neon-violet), 0 0 8px var(--neon-violet);
+    }
+
+    /* ===== SOUND DEMO ===== */
+    .sound-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 11px;
+      padding: 8px 16px;
+      border: 2px solid var(--border-default);
+      background: var(--bg-raised);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .sound-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    /* ===== CONFETTI CANVAS ===== */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="container">
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="header-prompt">&gt; TAB MONITOR</div>
+    <div class="header-sub">2026.04.16 | 14:32:07 | <span>23 TABS</span> ACTIVE</div>
+  </header>
+
+  <!-- ===== COLOR PALETTE ===== -->
+  <section class="palette-section">
+    <div class="section-header">
+      <h2>COLOR PALETTE</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="palette-grid">
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--bg-void)"></div>
+        <div class="swatch-name">VOID</div>
+        <div class="swatch-hex">#0a0a0f</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--bg-deep)"></div>
+        <div class="swatch-name">DEEP</div>
+        <div class="swatch-hex">#12121a</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--bg-surface)"></div>
+        <div class="swatch-name">SURFACE</div>
+        <div class="swatch-hex">#1a1a26</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--bg-raised)"></div>
+        <div class="swatch-name">RAISED</div>
+        <div class="swatch-hex">#22222e</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--bg-highlight)"></div>
+        <div class="swatch-name">HIGHLIGHT</div>
+        <div class="swatch-hex">#2a2a3a</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--neon-cyan)"></div>
+        <div class="swatch-name">NEON CYAN</div>
+        <div class="swatch-hex">#00f0ff</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--neon-green)"></div>
+        <div class="swatch-name">NEON GREEN</div>
+        <div class="swatch-hex">#39ff14</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--neon-amber)"></div>
+        <div class="swatch-name">NEON AMBER</div>
+        <div class="swatch-hex">#ffaa00</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--neon-magenta)"></div>
+        <div class="swatch-name">NEON MAGENTA</div>
+        <div class="swatch-hex">#ff00aa</div>
+      </div>
+      <div class="palette-swatch">
+        <div class="swatch-color" style="background:var(--neon-violet)"></div>
+        <div class="swatch-name">NEON VIOLET</div>
+        <div class="swatch-hex">#aa66ff</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TYPOGRAPHY ===== -->
+  <section class="typo-section">
+    <div class="section-header">
+      <h2>TYPOGRAPHY</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">Press Start 2P</div>
+      <div class="typo-sample-press" style="font-size:20px;color:var(--neon-cyan)">TAB MONITOR</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">Press Start 2P</div>
+      <div class="typo-sample-press" style="font-size:12px;color:var(--text-secondary)">SECTION TITLE</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">Press Start 2P</div>
+      <div class="typo-sample-press" style="font-size:8px;color:var(--neon-amber)">3 TABS</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">VT323</div>
+      <div class="typo-sample-vt" style="font-size:16px;color:var(--text-primary)">owner/repo PR #123 — This is a tab title</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">VT323</div>
+      <div class="typo-sample-vt" style="font-size:14px;color:var(--text-secondary)">github.com — 2 hrs ago</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">Silkscreen</div>
+      <div class="typo-sample-silk" style="font-size:14px;color:var(--text-primary)">GitHub</div>
+    </div>
+    <div class="typo-row">
+      <div class="typo-label">Silkscreen</div>
+      <div class="typo-sample-silk" style="font-size:11px;color:var(--text-muted)">CLOSE ALL</div>
+    </div>
+  </section>
+
+  <!-- ===== NEON GLOW ===== -->
+  <section>
+    <div class="section-header">
+      <h2>NEON GLOW</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="neon-demo">
+      <span class="neon-text neon-cyan-text">CYAN</span>
+      <span class="neon-text neon-green-text">GREEN</span>
+      <span class="neon-text neon-amber-text">AMBER</span>
+      <span class="neon-text neon-magenta-text">MAGENTA</span>
+      <span class="neon-text neon-violet-text">VIOLET</span>
+    </div>
+  </section>
+
+  <!-- ===== CARD DEMO ===== -->
+  <section style="margin-top:40px">
+    <div class="section-header">
+      <h2>CARD DEMO</h2>
+      <div class="section-line"></div>
+      <div class="section-count">4 DOMAINS</div>
+    </div>
+    <div class="dashboard-columns">
+      <div class="active-section">
+        <div class="missions">
+
+          <!-- Homepages Card -->
+          <div class="mission-card has-cyan-bar">
+            <div class="mission-content">
+              <div class="mission-top">
+                <span class="mission-name">Homepages</span>
+                <span class="badge badge-tabs">5 TABS</span>
+              </div>
+              <div class="mission-pages">
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=mail.google.com&sz=16" alt="">
+                  <span class="chip-text">Gmail Inbox</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=x.com&sz=16" alt="">
+                  <span class="chip-text">X Home</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=github.com&sz=16" alt="">
+                  <span class="chip-text">GitHub</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn close-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                  CLOSE ALL 5
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GitHub Card with dupes -->
+          <div class="mission-card has-amber-bar">
+            <div class="mission-content">
+              <div class="mission-top">
+                <span class="mission-name">GitHub</span>
+                <span class="badge badge-tabs">4 TABS</span>
+                <span class="badge badge-dupe">1 DUPE</span>
+              </div>
+              <div class="mission-pages">
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=github.com&sz=16" alt="">
+                  <span class="chip-text">zarazhangrui/tab-out PR #12</span>
+                  <span class="chip-dupe-badge">(2x)</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=github.com&sz=16" alt="">
+                  <span class="chip-text">facebook/react Issue #28000</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=github.com&sz=16" alt="">
+                  <span class="chip-text">vercel/next.js — packages/next/src/server/next.ts</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn close-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                  CLOSE ALL 4
+                </button>
+                <button class="action-btn dedup-btn">CLOSE 1 DUPE</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- YouTube Card -->
+          <div class="mission-card has-magenta-bar">
+            <div class="mission-content">
+              <div class="mission-top">
+                <span class="mission-name">YouTube</span>
+                <span class="badge badge-tabs">2 TABS</span>
+              </div>
+              <div class="mission-pages">
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=youtube.com&sz=16" alt="">
+                  <span class="chip-text">Building a Chrome Extension in 10 Minutes</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <img class="chip-favicon" src="https://www.google.com/s2/favicons?domain=youtube.com&sz=16" alt="">
+                  <span class="chip-text">Lo-fi Hip Hop Radio — Beats to Relax/Study To</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn close-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                  CLOSE ALL 2
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Localhost Card -->
+          <div class="mission-card has-green-bar">
+            <div class="mission-content">
+              <div class="mission-top">
+                <span class="mission-name">Localhost</span>
+                <span class="badge badge-online">3 TABS</span>
+              </div>
+              <div class="mission-pages">
+                <div class="page-chip">
+                  <span class="chip-text" style="color:var(--neon-green)">3000</span>
+                  <span class="chip-text">React App — Dashboard</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <span class="chip-text" style="color:var(--neon-green)">5173</span>
+                  <span class="chip-text">Vite Dev Server — Portfolio</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+                <div class="page-chip">
+                  <span class="chip-text" style="color:var(--neon-green)">8080</span>
+                  <span class="chip-text">API Docs — Swagger UI</span>
+                  <div class="chip-actions">
+                    <div class="chip-action save"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" /></svg></div>
+                    <div class="chip-action close"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></div>
+                  </div>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn close-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                  CLOSE ALL 3
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== SAVED FOR LATER ===== -->
+      <div class="deferred-column">
+        <div class="section-header">
+          <h2>SAVED</h2>
+          <div class="section-line"></div>
+          <div class="section-count">3 ITEMS</div>
+        </div>
+
+        <div class="deferred-item">
+          <input type="checkbox" class="deferred-checkbox">
+          <div class="deferred-info">
+            <a href="#" class="deferred-title">How to Build a Chrome Extension</a>
+            <div class="deferred-meta">
+              <span>developer.chrome.com</span>
+              <span>2 hrs ago</span>
+            </div>
+          </div>
+          <button class="deferred-dismiss"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></button>
+        </div>
+
+        <div class="deferred-item">
+          <input type="checkbox" class="deferred-checkbox">
+          <div class="deferred-info">
+            <a href="#" class="deferred-title">Manifest V3 Migration Guide</a>
+            <div class="deferred-meta">
+              <span>developer.chrome.com</span>
+              <span>yesterday</span>
+            </div>
+          </div>
+          <button class="deferred-dismiss"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></button>
+        </div>
+
+        <div class="deferred-item">
+          <input type="checkbox" class="deferred-checkbox" checked>
+          <div class="deferred-info">
+            <a href="#" class="deferred-title" style="text-decoration:line-through;color:var(--text-muted)">CSS Grid Complete Guide</a>
+            <div class="deferred-meta" style="opacity:0.5">
+              <span>css-tricks.com</span>
+              <span>3 days ago</span>
+            </div>
+          </div>
+          <button class="deferred-dismiss"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg></button>
+        </div>
+
+        <!-- Archive -->
+        <div class="deferred-archive">
+          <button class="archive-toggle" onclick="this.classList.toggle('open')">
+            <span class="chevron">▼</span> ARCHIVE <span style="opacity:0.5">(2)</span>
+          </button>
+          <div style="display:none; padding-top:12px;">
+            <input type="text" class="archive-search" placeholder="> SEARCH...">
+            <div class="archive-item">
+              <a href="#" class="archive-item-title">React Hooks Reference</a>
+              <span class="archive-item-date">5 days ago</span>
+            </div>
+            <div class="archive-item">
+              <a href="#" class="archive-item-title">TypeScript Handbook</a>
+              <span class="archive-item-date">1 week ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WARNING BANNER ===== -->
+  <section style="margin-top:40px">
+    <div class="section-header">
+      <h2>BANNERS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="warning-banner">
+      <div class="warning-text">⚠ WARNING: <strong>3</strong> TAB OUT INSTANCES DETECTED</div>
+      <button class="action-btn" style="border-color:rgba(255,170,0,0.3);color:var(--neon-amber);background:var(--neon-amber-dim)">PURGE EXTRAS</button>
+    </div>
+  </section>
+
+  <!-- ===== BUTTONS ===== -->
+  <section style="margin-top:40px">
+    <div class="section-header">
+      <h2>BUTTONS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+      <button class="action-btn">DEFAULT</button>
+      <button class="action-btn close-btn">CLOSE ALL</button>
+      <button class="action-btn dedup-btn">CLOSE DUPES</button>
+      <button class="action-btn" style="border-color:rgba(57,255,20,0.3);color:var(--neon-green);background:var(--neon-green-dim)">SAVE</button>
+      <button class="action-btn" style="border-color:var(--neon-magenta);color:#fff;background:var(--neon-magenta)">DANGER</button>
+    </div>
+  </section>
+
+  <!-- ===== ANIMATIONS ===== -->
+  <section class="anim-section" style="margin-top:40px">
+    <div class="section-header">
+      <h2>ANIMATIONS</h2>
+      <div class="section-line"></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="section-header" style="margin-bottom:12px">
+        <h2 style="font-size:9px">PIXEL SCAN IN</h2>
+      </div>
+      <div class="demo-row anim-scan">
+        <div class="demo-card">
+          <div class="card-title">Card 1</div>
+          <div class="card-desc">Scan in from bottom</div>
+        </div>
+        <div class="demo-card">
+          <div class="card-title">Card 2</div>
+          <div class="card-desc">Delayed 80ms</div>
+        </div>
+        <div class="demo-card">
+          <div class="card-title">Card 3</div>
+          <div class="card-desc">Delayed 160ms</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <div class="section-header" style="margin-bottom:12px">
+        <h2 style="font-size:9px">PIXEL EXPLOSION</h2>
+      </div>
+      <div class="demo-row">
+        <button class="sound-btn" onclick="shootPixelConfetti()">CLICK FOR CONFETTI</button>
+        <button class="sound-btn" onclick="playBeep()">PLAY BEEP</button>
+        <button class="sound-btn" onclick="playCloseSound()">PLAY CLOSE</button>
+        <button class="sound-btn" onclick="playSaveSound()">PLAY SAVE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EMPTY STATE ===== -->
+  <section style="margin-top:40px">
+    <div class="section-header">
+      <h2>EMPTY STATE</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="empty-state" style="margin-top:16px;background:var(--bg-surface);border:2px solid var(--border-default);padding:48px">
+      <div class="empty-star">★</div>
+      <div class="empty-title">ALL CLEAR</div>
+      <div class="empty-sub">NO TABS DETECTED</div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer style="margin-top:48px">
+    <div class="footer-left">
+      <span class="footer-stat">TABS: 23</span>
+      <span class="footer-sep">│</span>
+      <span>MEM: OK</span>
+      <span class="footer-sep">│</span>
+      <span>Tab Out v1.0</span>
+    </div>
+    <div>by Zara</div>
+  </footer>
+
+</div>
+
+<!-- ===== TOAST DEMO ===== -->
+<div class="toast" id="toast">
+  <span class="prompt">&gt;</span>
+  <span id="toastText">TAB CLOSED.</span>
+</div>
+
+<script>
+function shootPixelConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+
+  const colors = ['#00f0ff', '#39ff14', '#ffaa00', '#ff00aa', '#aa66ff'];
+  const particles = [];
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+
+  for (let i = 0; i < 40; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 100 + Math.random() * 250;
+    particles.push({
+      x: cx,
+      y: cy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 120,
+      size: 4 + Math.floor(Math.random() * 3) * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 0.6 + Math.random() * 0.4,
+    });
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    const dt = (now - start) / 1000;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let alive = false;
+    for (const p of particles) {
+      if (dt > p.life) continue;
+      alive = true;
+      const px = p.x + p.vx * dt;
+      const py = p.y + p.vy * dt + 300 * dt * dt;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(px), Math.round(py), p.size, p.size);
+    }
+
+    if (alive) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(frame);
+}
+
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.05);
+    setTimeout(() => ctx.close(), 200);
+  } catch {}
+}
+
+function playCloseSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.15);
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+    setTimeout(() => ctx.close(), 300);
+  } catch {}
+}
+
+function playSaveSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, t);
+    osc.frequency.exponentialRampToValueAtTime(880, t + 0.1);
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.1);
+    setTimeout(() => ctx.close(), 300);
+  } catch {}
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  toast.classList.add('visible');
+  setTimeout(() => toast.classList.remove('visible'), 2500);
+}
+
+document.querySelectorAll('.action-btn.close-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    playCloseSound();
+    showToast('TABS CLOSED.');
+  });
+});
+
+document.querySelectorAll('.chip-action.close').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    playBeep();
+    const chip = btn.closest('.page-chip');
+    if (chip) {
+      chip.style.transition = 'opacity 0.15s';
+      chip.style.opacity = '0';
+      setTimeout(() => chip.style.display = 'none', 150);
+    }
+    showToast('TAB CLOSED.');
+  });
+});
+</script>
+</body>
+</html>

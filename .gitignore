@@ -4,5 +4,9 @@ node_modules/
 .DS_Store
 docs/superpowers/
 
+# Chrome extension build artifacts (regenerate with chrome://extensions > Pack extension)
+*.crx
+*.pem
+
 # Personal config (landing page patterns, etc.) — never push to GitHub
 extension/config.local.js

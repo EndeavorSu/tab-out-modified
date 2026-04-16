@@ -288,81 +288,66 @@ async function dismissSavedTab(id) {
    UI HELPERS
    ---------------------------------------------------------------- */
 
-/**
- * playCloseSound()
- *
- * Plays a clean "swoosh" sound when tabs are closed.
- * Built entirely with the Web Audio API — no sound files needed.
- * A filtered noise sweep that descends in pitch, like air moving.
- */
 function playCloseSound() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const t = ctx.currentTime;
-
-    // Swoosh: shaped white noise through a sweeping bandpass filter
-    const duration = 0.25;
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-
-    // Generate noise with a natural envelope (quick attack, smooth decay)
-    for (let i = 0; i < data.length; i++) {
-      const pos = i / data.length;
-      // Envelope: ramps up fast in first 10%, then fades out smoothly
-      const env = pos < 0.1 ? pos / 0.1 : Math.pow(1 - (pos - 0.1) / 0.9, 1.5);
-      data[i] = (Math.random() * 2 - 1) * env;
-    }
-
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-
-    // Bandpass filter sweeps from high to low — creates the "swoosh" character
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.Q.value = 2.0;
-    filter.frequency.setValueAtTime(4000, t);
-    filter.frequency.exponentialRampToValueAtTime(400, t + duration);
-
-    // Volume
+    const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.15, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-
-    source.connect(filter).connect(gain).connect(ctx.destination);
-    source.start(t);
-
-    setTimeout(() => ctx.close(), 500);
-  } catch {
-    // Audio not supported — fail silently
-  }
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.15);
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(t + 0.15);
+    setTimeout(() => ctx.close(), 300);
+  } catch {}
 }
 
-/**
- * shootConfetti(x, y)
- *
- * Shoots a burst of colorful confetti particles from the given screen
- * coordinates (typically the center of a card being closed).
- * Pure CSS + JS, no libraries.
- */
-function shootConfetti(x, y) {
-  const colors = [
-    '#c8713a', // amber
-    '#e8a070', // amber light
-    '#5a7a62', // sage
-    '#8aaa92', // sage light
-    '#5a6b7a', // slate
-    '#8a9baa', // slate light
-    '#d4b896', // warm paper
-    '#b35a5a', // rose
-  ];
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, t);
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(t + 0.05);
+    setTimeout(() => ctx.close(), 200);
+  } catch {}
+}
 
-  const particleCount = 17;
+function playSaveSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(440, t);
+    osc.frequency.exponentialRampToValueAtTime(880, t + 0.1);
+    gain.gain.setValueAtTime(0.1, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(t + 0.1);
+    setTimeout(() => ctx.close(), 300);
+  } catch {}
+}
+
+function shootConfetti(x, y) {
+  const colors = ['#00f0ff', '#39ff14', '#ffaa00', '#ff00aa', '#aa66ff'];
+  const particleCount = 25;
 
   for (let i = 0; i < particleCount; i++) {
     const el = document.createElement('div');
-
-    const isCircle = Math.random() > 0.5;
-    const size = 5 + Math.random() * 6; // 5–11px
+    const size = 4 + Math.floor(Math.random() * 2) * 4;
     const color = colors[Math.floor(Math.random() * colors.length)];
 
     el.style.cssText = `
@@ -372,7 +357,6 @@ function shootConfetti(x, y) {
       width: ${size}px;
       height: ${size}px;
       background: ${color};
-      border-radius: ${isCircle ? '50%' : '2px'};
       pointer-events: none;
       z-index: 9999;
       transform: translate(-50%, -50%);
@@ -380,29 +364,26 @@ function shootConfetti(x, y) {
     `;
     document.body.appendChild(el);
 
-    // Physics: random angle and speed for the outward burst
     const angle   = Math.random() * Math.PI * 2;
-    const speed   = 60 + Math.random() * 120;
+    const speed   = 80 + Math.random() * 160;
     const vx      = Math.cos(angle) * speed;
-    const vy      = Math.sin(angle) * speed - 80; // bias upward
-    const gravity = 200;
+    const vy      = Math.sin(angle) * speed - 100;
+    const gravity = 250;
 
     const startTime = performance.now();
-    const duration  = 700 + Math.random() * 200; // 700–900ms
+    const duration  = 500 + Math.random() * 300;
 
     function frame(now) {
       const elapsed  = (now - startTime) / 1000;
       const progress = elapsed / (duration / 1000);
 
-      if (progress >= 1) { el.remove(); return; }
+      if (progress >= 0.7) { el.remove(); return; }
 
       const px = vx * elapsed;
       const py = vy * elapsed + 0.5 * gravity * elapsed * elapsed;
-      const opacity = progress < 0.5 ? 1 : 1 - (progress - 0.5) * 2;
-      const rotate  = elapsed * 200 * (isCircle ? 0 : 1);
 
-      el.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px)) rotate(${rotate}deg)`;
-      el.style.opacity = opacity;
+      el.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`;
+      el.style.opacity = progress < 0.3 ? 1 : 1 - (progress - 0.3) / 0.4;
 
       requestAnimationFrame(frame);
     }
@@ -456,13 +437,9 @@ function checkAndShowEmptyState() {
 
   missionsEl.innerHTML = `
     <div class="missions-empty-state">
-      <div class="empty-checkmark">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-        </svg>
-      </div>
-      <div class="empty-title">Inbox zero, but for tabs.</div>
-      <div class="empty-subtitle">You're free.</div>
+      <div class="empty-checkmark">★</div>
+      <div class="empty-title">ALL CLEAR</div>
+      <div class="empty-subtitle">NO TABS DETECTED</div>
     </div>
   `;
 
@@ -491,26 +468,63 @@ function timeAgo(dateStr) {
   return diffDays + ' days ago';
 }
 
-/**
- * getGreeting() — "Good morning / afternoon / evening"
- */
-function getGreeting() {
+function getTimeGreeting() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour >= 5 && hour < 12) return 'Good Morning';
+  if (hour >= 12 && hour < 18) return 'Good Afternoon';
+  return 'Good Evening';
 }
 
-/**
- * getDateDisplay() — "Friday, April 4, 2026"
- */
+function extractNameFromEmail(email) {
+  if (!email) return '';
+  const local = email.split('@')[0];
+  if (!local) return '';
+  const parts = local.split(/[._\-]/);
+  return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+}
+
+async function getGreeting() {
+  const greeting = getTimeGreeting();
+  try {
+    const userInfo = await chrome.identity.getProfileUserInfo();
+    const name = extractNameFromEmail(userInfo.email);
+    if (name) return `> ${greeting}, ${name}`;
+  } catch {}
+  return `> ${greeting}`;
+}
+
 function getDateDisplay() {
-  return new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    year:    'numeric',
-    month:   'long',
-    day:     'numeric',
-  });
+  const now = new Date();
+  const date = now.toISOString().slice(0, 10).replace(/-/g, '.');
+  const time = now.toTimeString().slice(0, 8);
+  const realTabs = getRealTabs();
+  return `${date} | ${time} | ${realTabs.length} TABS ACTIVE`;
+}
+
+function hashStringToInt(str) {
+  // Deterministic, fast, good-enough hash for UI color assignment.
+  let h = 0x811c9dc5; // FNV-1a 32-bit offset basis
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h | 0;
+}
+
+const CARD_ACCENTS = [
+  { color: 'var(--neon-green)',   dim: 'var(--neon-green-dim)',   cls: 'accent-green' },
+  { color: 'var(--neon-amber)',   dim: 'var(--neon-amber-dim)',   cls: 'accent-amber' },
+  { color: 'var(--neon-violet)',  dim: 'var(--neon-violet-dim)',  cls: 'accent-violet' },
+  { color: 'var(--neon-red)',     dim: 'var(--neon-red-dim)',     cls: 'accent-red' },
+  { color: 'var(--neon-lime)',    dim: 'var(--neon-lime-dim)',    cls: 'accent-lime' },
+  { color: 'var(--neon-orange)',  dim: 'var(--neon-orange-dim)',  cls: 'accent-orange' },
+  { color: 'var(--neon-teal)',    dim: 'var(--neon-teal-dim)',    cls: 'accent-teal' },
+  { color: 'var(--neon-pink)',    dim: 'var(--neon-pink-dim)',    cls: 'accent-pink' },
+];
+
+function pickCardAccent(cardIndex, hasDupes) {
+  if (hasDupes) return CARD_ACCENTS[1]; // amber for dupe warning
+  return CARD_ACCENTS[cardIndex % CARD_ACCENTS.length];
 }
 
 
@@ -800,7 +814,7 @@ function buildOverflowChips(hiddenTabs, urlCounts = {}) {
  * Builds the HTML for one domain group card.
  * group = { domain: string, tabs: [{ url, title, id, windowId, active }] }
  */
-function renderDomainCard(group) {
+function renderDomainCard(group, cardIndex) {
   const tabs      = group.tabs || [];
   const tabCount  = tabs.length;
   const isLanding = group.domain === '__landing-pages__';
@@ -814,13 +828,12 @@ function renderDomainCard(group) {
   const totalExtras = dupeUrls.reduce((s, [, c]) => s + c - 1, 0);
 
   const tabBadge = `<span class="open-tabs-badge">
-    ${ICONS.tabs}
-    ${tabCount} tab${tabCount !== 1 ? 's' : ''} open
+    ${tabCount} TAB${tabCount !== 1 ? 'S' : ''}
   </span>`;
 
   const dupeBadge = hasDupes
-    ? `<span class="open-tabs-badge" style="color:var(--accent-amber);background:rgba(200,113,58,0.08);">
-        ${totalExtras} duplicate${totalExtras !== 1 ? 's' : ''}
+    ? `<span class="open-tabs-badge" style="color:var(--neon-magenta);background:var(--neon-magenta-dim);border-color:rgba(255,0,170,0.3);">
+        ${totalExtras} DUPE${totalExtras !== 1 ? 'S' : ''}
       </span>`
     : '';
 
@@ -866,19 +879,24 @@ function renderDomainCard(group) {
   let actionsHtml = `
     <button class="action-btn close-tabs" data-action="close-domain-tabs" data-domain-id="${stableId}">
       ${ICONS.close}
-      Close all ${tabCount} tab${tabCount !== 1 ? 's' : ''}
+      CLOSE ALL ${tabCount}
     </button>`;
 
   if (hasDupes) {
     const dupeUrlsEncoded = dupeUrls.map(([url]) => encodeURIComponent(url)).join(',');
     actionsHtml += `
       <button class="action-btn" data-action="dedup-keep-one" data-dupe-urls="${dupeUrlsEncoded}">
-        Close ${totalExtras} duplicate${totalExtras !== 1 ? 's' : ''}
+        CLOSE ${totalExtras} DUPE${totalExtras !== 1 ? 'S' : ''}
       </button>`;
   }
 
+  const accent = pickCardAccent(cardIndex, hasDupes);
+  const accentStyle = `--card-accent:${accent.color};--card-accent-dim:${accent.dim};`;
+
+  const barCls = hasDupes ? 'has-amber-bar' : `has-${accent.cls.replace('accent-', '')}-bar`;
+
   return `
-    <div class="mission-card domain-card ${hasDupes ? 'has-amber-bar' : 'has-neutral-bar'}" data-domain-id="${stableId}">
+    <div class="mission-card domain-card ${barCls} ${accent.cls}" style="${accentStyle}" data-domain-id="${stableId}">
       <div class="status-bar"></div>
       <div class="mission-content">
         <div class="mission-top">
@@ -1020,14 +1038,15 @@ function renderArchiveItem(item) {
  * 6. Renders the "Saved for Later" checklist
  */
 async function renderStaticDashboard() {
+  // --- Fetch tabs first so getDateDisplay() can count them ---
+  await fetchOpenTabs();
+
   // --- Header ---
   const greetingEl = document.getElementById('greeting');
   const dateEl     = document.getElementById('dateDisplay');
-  if (greetingEl) greetingEl.textContent = getGreeting();
+  if (greetingEl) greetingEl.textContent = await getGreeting();
   if (dateEl)     dateEl.textContent     = getDateDisplay();
 
-  // --- Fetch tabs ---
-  await fetchOpenTabs();
   const realTabs = getRealTabs();
 
   // --- Group tabs by domain ---
@@ -1149,9 +1168,9 @@ async function renderStaticDashboard() {
   const openTabsSectionTitle = document.getElementById('openTabsSectionTitle');
 
   if (domainGroups.length > 0 && openTabsSection) {
-    if (openTabsSectionTitle) openTabsSectionTitle.textContent = 'Open tabs';
-    openTabsSectionCount.innerHTML = `${domainGroups.length} domain${domainGroups.length !== 1 ? 's' : ''} &nbsp;&middot;&nbsp; <button class="action-btn close-tabs" data-action="close-all-open-tabs" style="font-size:11px;padding:3px 10px;">${ICONS.close} Close all ${realTabs.length} tabs</button>`;
-    openTabsMissionsEl.innerHTML = domainGroups.map(g => renderDomainCard(g)).join('');
+    if (openTabsSectionTitle) openTabsSectionTitle.textContent = 'OPEN TABS';
+    openTabsSectionCount.innerHTML = `${domainGroups.length} DOMAIN${domainGroups.length !== 1 ? 'S' : ''} &nbsp;&middot;&nbsp; <button class="action-btn close-tabs" data-action="close-all-open-tabs" style="font-size:11px;padding:3px 10px;">${ICONS.close} CLOSE ALL ${realTabs.length}</button>`;
+    openTabsMissionsEl.innerHTML = domainGroups.map((g, i) => renderDomainCard(g, i)).join('');
     openTabsSection.style.display = 'block';
   } else if (openTabsSection) {
     openTabsSection.style.display = 'none';
@@ -1170,6 +1189,127 @@ async function renderStaticDashboard() {
 
 async function renderDashboard() {
   await renderStaticDashboard();
+window.TAB_OUT_DEBUG_BREATHING = true;  maybeDebugBreathingBorders();
+}
+
+function maybeDebugBreathingBorders() {
+  // CSS keyframes cannot emit logs. For debugging "breathing" visuals, we sample
+  // computed styles at ~0% / 50% / 100% of each animation cycle and log them.
+  //
+  // Enable with either:
+  // 1) In config.local.js: window.TAB_OUT_DEBUG_BREATHING = true;
+  // 2) Add ?debugBreath=1 to the URL when opening index.html directly.
+  const params = new URLSearchParams(location.search);
+  const enabled = Boolean(window.TAB_OUT_DEBUG_BREATHING) || params.get('debugBreath') === '1';
+  if (!enabled) return;
+
+  if (window.__TAB_OUT_BREATHING_DEBUG_ATTACHED) return;
+  window.__TAB_OUT_BREATHING_DEBUG_ATTACHED = true;
+
+  const supportsColorMix = typeof CSS !== 'undefined'
+    && typeof CSS.supports === 'function'
+    && CSS.supports('color', 'color-mix(in srgb, #000 50%, transparent)');
+
+  const prefersReducedMotion = typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  console.groupCollapsed('[tab-out][breath-debug] attached');
+  console.log('supportsColorMix:', supportsColorMix);
+  console.log('prefersReducedMotion:', prefersReducedMotion);
+  console.log('hint:', 'Set window.TAB_OUT_DEBUG_BREATHING=true in config.local.js to enable.');
+  console.groupEnd();
+
+  const MAX_CARDS = 3;
+  const MAX_ITERATIONS_PER_CARD = 3;
+  const seen = new WeakMap();
+
+  function parseSecondsListToMs(s) {
+    // animation-duration can be "4s" or "4s, 0.4s" etc.
+    const first = (s || '').split(',')[0].trim();
+    if (first.endsWith('ms')) return Number(first.slice(0, -2)) || 0;
+    if (first.endsWith('s')) return (Number(first.slice(0, -1)) || 0) * 1000;
+    return Number(first) || 0;
+  }
+
+  function sampleCard(card, phaseLabel) {
+    const cs = window.getComputedStyle(card);
+    const domainId = card.getAttribute('data-domain-id') || '(no-domain-id)';
+    const accent = cs.getPropertyValue('--card-accent').trim();
+    const accentDim = cs.getPropertyValue('--card-accent-dim').trim();
+    const borderColor = cs.borderColor;
+    const boxShadow = cs.boxShadow;
+    console.debug('[tab-out][breath-debug]', phaseLabel, {
+      domainId,
+      accent,
+      accentDim,
+      borderColor,
+      boxShadow,
+      animationName: cs.animationName,
+      animationDuration: cs.animationDuration,
+      animationTimingFunction: cs.animationTimingFunction,
+    });
+  }
+
+  function attachToCard(card) {
+    if (seen.has(card)) return;
+    seen.set(card, { iterations: 0, timers: [] });
+
+    const cs = window.getComputedStyle(card);
+    const names = (cs.animationName || '').split(',').map(s => s.trim()).filter(Boolean);
+    const durations = (cs.animationDuration || '').split(',').map(s => s.trim());
+    const idx = names.findIndex(n => n.startsWith('breatheBorder'));
+    const durationMs = idx !== -1 ? parseSecondsListToMs(durations[idx]) : parseSecondsListToMs(cs.animationDuration);
+    const name = idx !== -1 ? names[idx] : (names[0] || '');
+
+    if (!name || name === 'none' || durationMs <= 0) {
+      console.warn('[tab-out][breath-debug] card has no anim?', {
+        domainId: card.getAttribute('data-domain-id'),
+        animationName: cs.animationName,
+        animationDuration: cs.animationDuration,
+      });
+      return;
+    }
+
+    const state = seen.get(card);
+
+    function clearTimers() {
+      for (const t of state.timers) clearTimeout(t);
+      state.timers = [];
+    }
+
+    function scheduleSamples(iterLabel) {
+      clearTimers();
+      // Sample near the key moments. Use small offsets to avoid sampling
+      // before styles have applied.
+      state.timers.push(setTimeout(() => sampleCard(card, `${iterLabel} @~0%`), 0));
+      state.timers.push(setTimeout(() => sampleCard(card, `${iterLabel} @~50%`), Math.max(0, Math.floor(durationMs * 0.5))));
+      state.timers.push(setTimeout(() => sampleCard(card, `${iterLabel} @~100%`), Math.max(0, durationMs - 16)));
+    }
+
+    card.addEventListener('animationstart', (e) => {
+      if (e.animationName !== name) return;
+      scheduleSamples('iter0');
+    });
+
+    card.addEventListener('animationiteration', (e) => {
+      if (e.animationName !== name) return;
+      state.iterations += 1;
+      if (state.iterations > MAX_ITERATIONS_PER_CARD) return;
+      scheduleSamples(`iter${state.iterations}`);
+    });
+
+    // Trigger a first sampling cycle even if animationstart already happened.
+    scheduleSamples('iter0(manual)');
+  }
+
+  // Attach to the first few cards currently rendered.
+  const cards = Array.from(document.querySelectorAll('.mission-card')).slice(0, MAX_CARDS);
+  if (cards.length === 0) {
+    console.warn('[tab-out][breath-debug] no .mission-card found (yet).');
+    return;
+  }
+  for (const c of cards) attachToCard(c);
 }
 
 
@@ -1198,7 +1338,7 @@ document.addEventListener('click', async (e) => {
       banner.style.opacity = '0';
       setTimeout(() => { banner.style.display = 'none'; banner.style.opacity = '1'; }, 400);
     }
-    showToast('Closed extra Tab Out tabs');
+    showToast('EXTRA TAB OUT TABS PURGED');
     return;
   }
 
@@ -1233,7 +1373,7 @@ document.addEventListener('click', async (e) => {
     if (match) await chrome.tabs.remove(match.id);
     await fetchOpenTabs();
 
-    playCloseSound();
+    playBeep();
 
     // Animate the chip row out
     const chip = actionEl.closest('.page-chip');
@@ -1260,7 +1400,7 @@ document.addEventListener('click', async (e) => {
     const statTabs = document.getElementById('statTabs');
     if (statTabs) statTabs.textContent = openTabs.length;
 
-    showToast('Tab closed');
+    showToast('TAB CLOSED');
     return;
   }
 
@@ -1295,7 +1435,7 @@ document.addEventListener('click', async (e) => {
       setTimeout(() => chip.remove(), 200);
     }
 
-    showToast('Saved for later');
+    showToast('SAVED FOR LATER');
     await renderDeferredColumn();
     return;
   }
@@ -1369,7 +1509,7 @@ document.addEventListener('click', async (e) => {
     if (idx !== -1) domainGroups.splice(idx, 1);
 
     const groupLabel = group.domain === '__landing-pages__' ? 'Homepages' : (group.label || friendlyDomain(group.domain));
-    showToast(`Closed ${urls.length} tab${urls.length !== 1 ? 's' : ''} from ${groupLabel}`);
+    showToast(`CLOSED ${urls.length} TAB${urls.length !== 1 ? 'S' : ''} FROM ${groupLabel.toUpperCase()}`);
 
     const statTabs = document.getElementById('statTabs');
     if (statTabs) statTabs.textContent = openTabs.length;
@@ -1398,7 +1538,7 @@ document.addEventListener('click', async (e) => {
         setTimeout(() => b.remove(), 200);
       });
       card.querySelectorAll('.open-tabs-badge').forEach(badge => {
-        if (badge.textContent.includes('duplicate')) {
+        if (badge.textContent.includes('DUPE')) {
           badge.style.transition = 'opacity 0.2s';
           badge.style.opacity    = '0';
           setTimeout(() => badge.remove(), 200);
@@ -1408,7 +1548,7 @@ document.addEventListener('click', async (e) => {
       card.classList.add('has-neutral-bar');
     }
 
-    showToast('Closed duplicates, kept one copy each');
+    showToast('DUPES PURGED');
     return;
   }
 
@@ -1428,7 +1568,7 @@ document.addEventListener('click', async (e) => {
       animateCardOut(c);
     });
 
-    showToast('All tabs closed. Fresh start.');
+    showToast('ALL TABS CLOSED. FRESH START.');
     return;
   }
 });
@@ -1469,7 +1609,7 @@ document.addEventListener('input', async (e) => {
     );
 
     archiveList.innerHTML = results.map(item => renderArchiveItem(item)).join('')
-      || '<div style="font-size:12px;color:var(--muted);padding:8px 0">No results</div>';
+      || '<div style="font-size:14px;color:var(--text-muted);padding:8px 0;font-family:VT323,monospace">NO RESULTS</div>';
   } catch (err) {
     console.warn('[tab-out] Archive search failed:', err);
   }
